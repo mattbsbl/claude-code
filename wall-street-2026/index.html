@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One Candle, 2026</title>
+<style>
+  @font-face { font-family: Montserrat; src: url(assets/montserrat.woff2) format("woff2"); font-weight: 100 900; }
+  html, body { margin: 0; height: 100%; background: #120A38; overflow: hidden; }
+  #stage { position: absolute; left: 50%; top: 0; height: calc(100% - 56px); aspect-ratio: 16/9; transform: translateX(-50%); }
+  #bar { position: fixed; left: 0; right: 0; bottom: 0; height: 56px; display: flex; align-items: center; gap: 16px; padding: 0 20px; color: #FFF6DC; font: 600 15px Montserrat, sans-serif; }
+  #bar button { min-width: 84px; height: 36px; border: 0; border-radius: 6px; background: #FFC23D; color: #1B1147; font: inherit; cursor: pointer; }
+  #bar input { flex: 1; accent-color: #FFC23D; }
+</style>
+</head>
+<body>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<div id="bar"><button id="play">Play</button><input id="seek" type="range" min="0" value="0" step="1" aria-label="Frame"><output id="time"></output></div>
+<script src="src/year.js"></script><script src="src/kit.js"></script><script src="src/cast.js"></script><script src="src/world.js"></script><script src="src/scenes.js"></script><script src="src/film.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id); let frame = 0, on = false, t0 = 0, f0 = 0;
+  const show = (f) => { frame = f; FILM.draw(f); $("seek").value = f; $("time").textContent = "frame " + f + "  " + (f / 60).toFixed(2) + " s"; };
+  const tick = (now) => { if (!on) return; show((f0 + Math.floor((now - t0) * 0.06)) % FILM.frames); requestAnimationFrame(tick); };
+  const play = (v) => { on = v; $("play").textContent = v ? "Pause" : "Play"; if (v) { f0 = frame; t0 = performance.now(); requestAnimationFrame(tick); } };
+  $("seek").max = FILM.frames - 1; $("seek").oninput = (e) => { play(false); show(+e.target.value); }; $("play").onclick = () => play(!on);
+  addEventListener("keydown", (e) => { if (e.key === " ") { e.preventDefault(); play(!on); } const s = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (s) { e.preventDefault(); play(false); show(Math.max(0, Math.min(FILM.frames - 1, frame + s * (e.shiftKey ? 10 : 1)))); } });
+  FILM.build().then(() => { show(+(new URLSearchParams(location.search).get("f") || 0)); window.READY = true; }).catch((e) => { window.FAILED = String(e.stack || e); });
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+// node tools/render.cjs --stills 60,150,300        PNG stills into out/stills
+// node tools/render.cjs [--from a] [--to b] [--scale 0.5] [--workers 4] [--audio file.wav] [--out out/film.mp4]
+// Needs Playwright (with Chromium) and ffmpeg. Each worker draws one slice of the film; the slices are then joined.
+const { chromium } = require("playwright"), { spawn, spawnSync } = require("child_process"), fs = require("fs"), path = require("path"), http = require("http");
+const ROOT = path.join(__dirname, ".."), A = process.argv, opt = (n, d) => { const i = A.indexOf("--" + n); return i < 0 ? d : A[i + 1]; };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".woff2": "font/woff2" };
+const server = http.createServer((q, r) => { const p = path.normalize(path.join(ROOT, q.url === "/" ? "index.html" : q.url.split("?")[0])); if (!p.startsWith(ROOT + path.sep) || !fs.existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": TYPES[path.extname(p)] || "application/octet-stream" }); fs.createReadStream(p).pipe(r); });
+(async () => {
+  await new Promise((ok) => server.listen(0, "127.0.0.1", ok)); const url = `http://127.0.0.1:${server.address().port}/`, scale = +opt("scale", 1);
+  const open = async () => { const b = await chromium.launch(), p = await b.newPage(); p.on("pageerror", (e) => { console.error(e); process.exitCode = 1; }); await p.goto(url); await p.waitForFunction(() => window.READY || window.FAILED); const bad = await p.evaluate(() => window.FAILED); if (bad) throw new Error(bad);
+    await p.evaluate((k) => { const c = document.getElementById("stage"), o = document.createElement("canvas"); o.width = 1920 * k; o.height = 1080 * k; const g = o.getContext("2d"); g.imageSmoothingQuality = "high"; window.shot = (f, type) => { FILM.draw(f); if (k === 1) return c.toDataURL(type, 0.97).split(",")[1]; g.drawImage(c, 0, 0, o.width, o.height); return o.toDataURL(type, 0.97).split(",")[1]; }; }, scale); return [b, p]; };
+  if (opt("stills")) { const dir = path.join(ROOT, "out/stills"); fs.mkdirSync(dir, { recursive: true }); const [b, p] = await open(); for (const f of opt("stills").split(",")) fs.writeFileSync(path.join(dir, `f${String(f).padStart(4, "0")}.png`), Buffer.from(await p.evaluate((n) => shot(n, "image/png"), +f), "base64")); await b.close(); return server.close(); }
+  const [b0, p0] = await open(), total = await p0.evaluate(() => FILM.frames); await b0.close();
+  const from = +opt("from", 0), to = +opt("to", total), workers = +opt("workers", 4), out = path.resolve(ROOT, opt("out", "out/film.mp4")), tmp = fs.mkdtempSync(path.join(path.dirname(out), "parts-")), per = Math.ceil((to - from) / workers); let done = 0; const t0 = Date.now();
+  const parts = await Promise.all(Array.from({ length: workers }, async (_, w) => { const a = from + w * per, z = Math.min(to, a + per), file = path.join(tmp, `${w}.mp4`); if (a >= z) return null; const [b, p] = await open();
+    const ff = spawn("ffmpeg", ["-v", "error", "-y", "-f", "image2pipe", "-framerate", "60", "-c:v", "mjpeg", "-i", "-", "-vf", "scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", opt("crf", "16"), "-g", "60", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", file], { stdio: ["pipe", "inherit", "inherit"] });
+    for (let f = a; f < z; f++) { const buf = Buffer.from(await p.evaluate((n) => shot(n, "image/jpeg"), f), "base64"); if (!ff.stdin.write(buf)) await new Promise((ok) => ff.stdin.once("drain", ok)); if (++done % 100 === 0) console.log(`${done}/${to - from}  ${((Date.now() - t0) / done).toFixed(0)} ms a frame`); }
+    ff.stdin.end(); await new Promise((ok) => ff.on("close", ok)); await b.close(); return file; }));
+  const list = path.join(tmp, "list.txt"); fs.writeFileSync(list, parts.filter(Boolean).map((p) => `file '${p}'`).join("\n")); const audio = opt("audio");
+  const r = spawnSync("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", list, ...(audio ? ["-ss", String(from / 60), "-i", path.resolve(ROOT, audio), "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "256k", "-t", String((to - from) / 60)] : []), "-c:v", "copy", "-movflags", "+faststart", out], { stdio: "inherit" });
+  fs.rmSync(tmp, { recursive: true }); server.close(); console.log(r.status ? "failed" : "wrote " + out); process.exitCode = r.status;
+})().catch((e) => { console.error(e); process.exit(1); });
