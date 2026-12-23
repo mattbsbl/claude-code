@@ -17,6 +17,6 @@ const server = http.createServer((q, r) => { const p = path.normalize(path.join(
     for (let f = a; f < z; f++) { const buf = Buffer.from(await p.evaluate((n) => shot(n, "image/jpeg"), f), "base64"); if (!ff.stdin.write(buf)) await new Promise((ok) => ff.stdin.once("drain", ok)); if (++done % 100 === 0) console.log(`${done}/${to - from}  ${((Date.now() - t0) / done).toFixed(0)} ms a frame`); }
     ff.stdin.end(); await new Promise((ok) => ff.on("close", ok)); await b.close(); return file; }));
   const list = path.join(tmp, "list.txt"); fs.writeFileSync(list, parts.filter(Boolean).map((p) => `file '${p}'`).join("\n")); const audio = opt("audio");
-  const r = spawnSync("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", list, ...(audio ? ["-ss", String(from / 60), "-i", path.resolve(ROOT, audio), "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "256k", "-t", String((to - from) / 60)] : []), "-c:v", "copy", "-movflags", "+faststart", out], { stdio: "inherit" });
+  const r = spawnSync("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", list, ...(audio ? ["-ss", String(from / 60), "-i", path.resolve(ROOT, audio), "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "320k", "-t", String((to - from) / 60)] : []), "-c:v", "copy", "-movflags", "+faststart", out], { stdio: "inherit" });
   fs.rmSync(tmp, { recursive: true }); server.close(); console.log(r.status ? "failed" : "wrote " + out); process.exitCode = r.status;
 })().catch((e) => { console.error(e); process.exit(1); });

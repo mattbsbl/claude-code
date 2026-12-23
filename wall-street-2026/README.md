@@ -4,6 +4,12 @@ A 33.75-second animated film about Wall Street in 2026. The hero is a candlestic
 
 Watch `wall-street-2026.mp4` (1920 x 1080, 60 frames a second, stereo).
 
+## Narration
+
+> This is a candle. It has one job: stay lit all year. In March, oil hits a hundred and fifteen dollars. Then a truce, a rocket, and a record. In November, the AI stocks crack. In December, rates go up. After all that, stocks are up six point nine percent. Then it snows.
+
+The truce is the [two-week US-Iran ceasefire](https://www.axios.com/2026/04/08/iran-trump-stocks-oil) behind the April 8 rally. The 6.9% runs through December 22.
+
 ## What each scene shows
 
 | Seconds | Scene | Fact |
@@ -20,7 +26,7 @@ The walking scenes smooth the line and widen the valley floors so he has somewhe
 ## Run it
 
 - **Preview:** run `python3 -m http.server` in this folder and open the address it prints. Space plays. Arrow keys step one frame.
-- **Sound:** `python3 tools/sound.py` (needs numpy) writes `out/sound.wav`.
+- **Sound:** `python3 tools/sound.py` (needs numpy and ffmpeg) places the narrator's lines, mixes the music and effects, and writes `out/sound.wav`.
 - **Film:** `node tools/render.cjs --audio out/sound.wav` (needs Playwright with Chromium, and ffmpeg).
 - **Stills:** `node tools/render.cjs --stills 540,960`
 
@@ -40,5 +46,6 @@ The walking scenes smooth the line and widen the valley floors so he has somewhe
 
 - Drawn, animated and scored in code with AI (Claude). All characters are original.
 - Font: Montserrat, SIL Open Font License 1.1 (`assets/OFL.txt`).
+- Narrator: an AI voice, Eleven v4 by ElevenLabs, preset "Arthur" (`assets/narration.mp3`).
 - Music and effects are synthesized by `tools/sound.py`. No samples.
 - This is a story about the year, not investment advice.

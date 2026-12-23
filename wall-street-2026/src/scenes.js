@@ -82,7 +82,7 @@
         armL: track(f, [[225, 40], [337, 120, 5], [400, 60], [532, 150, 5]]) + 34 * run * Math.sin(f * 0.224) + 5 * panic * shiver(f, 4), armR: track(f, [[225, 40], [337, 130, 5], [400, 70], [532, 150, 5]]) - 34 * run * Math.sin(f * 0.224) + 5 * panic * shiver(f, 6) });
     });
     X.nearby(g, cam); dust(g, f, 8, 42, { vx: -v * 0.35, a: 0.8 }); X.vignette(g);
-    label(g, f, "Oil shock", 1290, 110, PINK, 343, 424); label(g, f, "$115 a barrel", 1130, 110, PINK, 446, 530);
+   
   };
 
   // ================= 3. THE CLIMB, 563 to 900 =================
@@ -171,7 +171,7 @@
       for (const t0 of [1237, 1350, 1463]) { const n = f - t0; if (n >= 0 && n < 22) { const Q = rng(t0), x0 = dropDay(t0) * KX, y0 = X.stand(dropDay(t0)); for (let i = 0; i < 14; i++) { const a = Math.PI * (1 + i / 13), sp = (120 + 260 * Q()) * (1 - Math.exp(-n / 7)), r = (14 + 22 * Q()) * (1 - n / 22); g.fillStyle = i % 3 ? "#9A6BE8" : "#C9A6FF"; oval(g, x0 + Math.cos(a) * sp * 1.3, y0 + Math.sin(a) * sp * 0.42 + 6, r, r); g.fill(); } } }
     });
     streaks(g, f, 52, 14, Math.PI / 2, 0.5 * (air ? 1 : 0)); X.nearby(g, cam); dust(g, f, 24, 40, { vy: 1.6, vx: -v * 0.3, rgb: "255,150,160", a: 0.7 }); X.vignette(g, 1 + 0.1 * night);
-    label(g, f, "AI selloff", 120, 120, PINK, 1243, 1326); label(g, f, "Rates went up", 120, 120, INDIGO, 1470, 1553);
+    
   };
 
   // ================= 6. THE LAST NIGHT, 1575 to 2025 =================

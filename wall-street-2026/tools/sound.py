@@ -136,9 +136,9 @@ for k in range(17,220):
 S(chirp([(0,560),(.3,800),(.6,640),(1,840)],.4),268,.09)
 S(glide(.33,[(0,1500),(1,320)])*env(int(.33*SR),.02,.03),317,.09,-.2); 
 for f,g,p in ((337,.8,-.25),(365,.55,-.45),(379,.75,-.6)): S(thud(58,.6,.6),f,g,p,.25); S(filt(bellhit(150,.6),90,1500),f,.25,p,.2)
-S(chirp([(0,1100),(.3,1450),(1,900)],.3,.05),339,.22); S(whoosh(.18,1200,4200),343,.14,.6); S(whoosh(.14,3800,1200),416,.1,.6)
+S(chirp([(0,1100),(.3,1450),(1,900)],.3,.05),339,.22); 
 roll=filt(rs.randn(int(1.9*SR)),60,420); tt=t_(1.9); roll*=(.6+.4*np.sin(T2*7.5*tt))*np.interp(tt,[0,.4,1.6,1.9],[0,.6,1,0]); roll/=np.abs(roll).max(); S(roll,400,.36,-.4,.1)
-S(chirp([(0,900),(.5,1200),(1,1000)],.2,.06),428,.12); S(chirp([(0,1000),(.5,1350),(1,1100)],.2,.06),463,.12); S(whoosh(.18,1200,4200),446,.14,.6); S(whoosh(.14,3800,1200),522,.1,.6)
+S(chirp([(0,900),(.5,1200),(1,1000)],.2,.06),428,.12); S(chirp([(0,1000),(.5,1350),(1,1100)],.2,.06),463,.12); 
 for f,p in ((531,-.3),(534,.3),(537,0)): S(thud(64,.5,.7),f,.62,p,.2)
 S(chirp([(0,700),(1,330)],.28),536,.2); S(glide(.24,[(0,150),(1,95)],'saw')*env(int(.24*SR),.02,.05),548,.09); S(boing(200,130,.2),553,.16)
 S(whoosh(.8,250,5200,.6),563,.5,0,.3); S(pop(180,900,.2),563,.4); S(thud(50,.6,.5),563,.6,0,.3); S(chirp([(0,700),(.6,1500),(1,1350)],.55,.03),568,.17)
@@ -162,11 +162,11 @@ S(chirp([(0,300),(.5,360),(1,300)],.35),1144,.11,.4); S(crack(.5),1181,1.,.2,.35
 S(chirp([(0,900),(.5,1100),(1,900)],.25,.08),1193,.14)
 def fall(d,a=1900,b=420): return glide(d,[(0,a),(1,b)])*env(int(d*SR),.03,.03)
 S(fall(.46),1209,.13,0,.3); S(whoosh(.3,2000,700),1209,.2); S(filt(bellhit(240,.4),150,2500),1212,.2,.5,.25); S(filt(bellhit(210,.4),150,2500),1240,.15,.6,.25)
-S(thud(52,.6,.8),1237.5,.9,0,.3); S(boing(320,150,.3),1238,.14); S(whoosh(.18,1200,4200),1243,.15,-.5); S(whoosh(.14,3800,1200),1318,.1,-.5)
+S(thud(52,.6,.8),1237.5,.9,0,.3); S(boing(320,150,.3),1238,.14); 
 for i in range(10): S(whoosh(.3,2600,900,.35),1200+i*23,.08,rs.uniform(-.2,.9),.3)
 S(chirp([(0,600),(1,840)],.2),1264,.12); S(fall(.5,900,120),1288,.12,.4,.3); S(chirp([(0,1000),(1,700)],.2,.06),1313,.14); S(fall(.42),1326,.13,0,.3); S(thud(50,.6,.8),1350,.9,0,.3); S(boing(300,140,.3),1351,.14)
 S(chirp([(0,560),(.5,760),(1,900)],.3),1380,.12); S(chirp([(0,600),(1,420)],.2),1435,.13); S(fall(.35,2600,900),1441,.13,0,.2)
-S(thud(38,1.1,1.),1462.5,1.2,0,.4); S(filt(bellhit(92,1.6),60,1400),1462.5,.5,0,.35); S(chirp([(0,500),(1,190)],.3),1465,.2); S(whoosh(.18,1200,4200),1470,.14,-.5); S(whoosh(.14,3800,1200),1545,.1,-.5)
+S(thud(38,1.1,1.),1462.5,1.2,0,.4); S(filt(bellhit(92,1.6),60,1400),1462.5,.5,0,.35); S(chirp([(0,500),(1,190)],.3),1465,.2); 
 scr=filt(rs.randn(int(.9*SR)),200,900); scr*=np.sin(np.pi*np.linspace(0,1,len(scr))); S(scr/np.abs(scr).max(),1484,.18,0,.2); disc(1555,.26)
 S(chirp([(0,440),(.5,380),(1,330)],.4),1598,.08,-.4); 
 pen=filt(rs.randn(int(1.6*SR)),2200,6000); pen*=(.5+.5*rs.rand(len(pen)//2400+1).repeat(2400)[:len(pen)])*env(len(pen),.1,.2); S(pen/np.abs(pen).max(),1641,.07,.4,.2)
@@ -188,9 +188,32 @@ mus=music+room(mwet,1.5,5200,1)*.8
 tl=np.arange(mus.shape[1])/SR; gate=np.interp(tl*60,[0,532,537,560,563,1066,1071,1124,1126,1898,1911,1913,2005,2025],[1,1,.35,.35,1,1,.9,.9,1,1,.0,1,1,.0]); mus*=gate*np.interp(tl*60,[1555,1580,1910,1914],[1,.55,.55,.8])
 efx=fx+room(fwet,1.1,6500,2)*.8; efx*=np.interp(tl*60,[0,2008,2024],[1,1,0])
 duck=1-.35*np.clip(np.convolve(np.abs(efx).max(0)[::480],np.ones(6)/6,'same')*1.6,0,1); mus*=np.interp(np.arange(mus.shape[1]),np.arange(len(duck))*480,duck)
-mix=(mus*float(sys.argv[1] if len(sys.argv)>1 else 1.)+efx*.8)[:,:LEN]
-mix=np.tanh(mix*1.05/ max(1e-9,np.percentile(np.abs(mix),99.95)))*.86
+# ---- narrator: assets/narration.mp3, one reading cut at its own pauses; (start s, end s, film frame) ----
+import subprocess
+raw=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i','assets/narration.mp3','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,'<f4').astype(float)
+raw=filt(raw,75); raw+=.25*filt(raw,2500,7000)
+LINES=[('This is a candle.',0,1.42,24),('It has one job:',1.83,2.94,156),('stay lit all year.',3.30,4.85,236),('In March, oil hits $115.',5.39,8.48,345),
+ ('Then a truce,',8.90,9.63,590),('a rocket,',9.87,10.41,700),('and a record.',10.63,11.36,846),('In November, the AI stocks crack.',11.86,14.31,1064),
+ ('In December,',14.80,15.48,1392),('rates go up.',15.71,16.49,1480),('After all that,',17.01,17.81,1568),('stocks are up 6.9%.',18.05,20.28,1622),('Then it snows.',20.69,22.06,1776)]
+vo=np.zeros(mus.shape[1]); talk=np.zeros(mus.shape[1]); db=lambda x:20*np.log10(np.sqrt((x**2).mean())+1e-9); spans=[]; LEVEL=.115
+mfall=np.ones(mus.shape[1])
+for text,a,z,f in LINES:
+    x=raw[int(max(0,a-.05)*SR):int((z+.07)*SR)]; x=x*env(len(x),.02 if a else .001,.05); x=x*LEVEL/np.sqrt((x**2).mean()); i=int(F(f)*SR)-int(min(a,.05)*SR); vo[i:i+len(x)]+=x
+    m,e=mus[:,i:i+len(x)],efx[:,i:i+len(x)]*.8; want=10**((20*np.log10(LEVEL)-9.5-db(m))/20); wantfx=10**((20*np.log10(LEVEL)-8-db(e))/20); spans.append((text,f,i,i+len(x)))
+    up=np.interp(np.arange(mus.shape[1]),[i-.18*SR,i-.02*SR,i+len(x),i+len(x)+.3*SR],[0,1,1,0]); mfall=np.minimum(mfall,1-up*(1-min(1,want))); talk=np.maximum(talk,up*(1-min(1,max(.32,wantfx))))
+mus*=mfall; efx*=1-talk; mix=(mus+efx*.8+vo)[:,:LEN]
+def limit(x,ceil=.76,h=240):  # look-ahead limiter: turns down 5 ms before a peak, back up over 60 ms
+    pk=np.abs(x).max(0); n=len(pk)//48; b=pk[:n*48].reshape(n,48).max(1); g=np.minimum(1,ceil/(b+1e-9)); g=np.min([np.roll(g,k) for k in range(-6,7)],axis=0)
+    for i in range(1,n): g[i]=min(g[i],g[i-1]+(1-g[i-1])*.03+.002)
+    k=np.hanning(9); g=np.convolve(np.pad(g,4,'edge'),k/k.sum(),'valid'); return x*np.interp(np.arange(x.shape[1]),np.arange(n)*48+24,g)
+def lufs(x):
+    r=subprocess.run(['ffmpeg','-hide_banner','-nostats','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-af','ebur128','-f','null','-'],input=x.T.astype('<f4').tobytes(),capture_output=True).stderr.decode(); return float(r.rsplit('I:',1)[1].split()[0])
+gain=1.
+for _ in range(4): out=limit(mix*gain); gain*=10**((-14.2-lufs(out))/20)
+mix=limit(mix*gain)
 w=wave.open('out/sound.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(mix.T,-1,1)*32767).astype('<i2').tobytes()); w.close()
+print('line                                frames       over music  over effects (dB)')
+for text,f,i,z in spans: print(f'{text:34s} {f:4d}-{round(z/SR*60):4d}   {db(vo[i:z])-db(mus[:,i:z]):6.1f}  {db(vo[i:z])-db(efx[:,i:z]*.8):6.1f}')
 def rms(x): return 20*np.log10(np.sqrt((x**2).mean())+1e-9)
 print('effects',len(LOG)); print('bar  music  fx (dB)'); 
 for b in range(18): a,z=int(b*BAR*SR),int((b+1)*BAR*SR); print(b,round(rms(mus[:,a:z]),1),round(rms(efx[:,a:z]*.8),1))
